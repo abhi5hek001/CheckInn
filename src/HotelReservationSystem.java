@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class HotelReservationSystem {
     // ====== DB CONFIG ======
@@ -44,7 +45,7 @@ public class HotelReservationSystem {
                 System.out.println("4. Update Reservations");
                 System.out.println("5. Delete Reservations");
                 System.out.println("6. Search Available Rooms");
-                System.out.println("7. Manage Rooms (Admin)");
+                System.out.println("7. Manager Login");
                 System.out.println("8. Generate Bill");
                 System.out.println("0. Exit");
                 System.out.print(YELLOW + "Choose an option: " + RESET);
@@ -73,23 +74,50 @@ public class HotelReservationSystem {
     }
 
     public class ManagerAuth {
-        private static final String MANAGER_PASSWORD = "Secure@123";
 
-        public static boolean managerLogin(Scanner scanner) {
-            System.out.print("Enter Manager Password: ");
-            String input = scanner.nextLine();
+        public static boolean managerLogin(Connection connection, Scanner scanner) {
+            try {
 
-            if (MANAGER_PASSWORD.equals(input)) {
-                System.out.println("\u001B[32m✅ Manager login successful!\u001B[0m");
-                return true;
-            } else {
-                System.out.println("\u001B[31m❌ Incorrect password.\u001B[0m");
-                return false;
+                String username;
+                if (System.console() != null) {
+                    char[] userArray = System.console().readPassword("Enter manager username: ");
+                    username = new String(userArray);
+                } else {
+                    System.out.print("Enter manager username (⚠️ visible in IDE): ");
+                    username = scanner.nextLine();
+                }
+
+                String password;
+                if (System.console() != null) {
+                    char[] pwdArray = System.console().readPassword("Enter manager password: ");
+                    password = new String(pwdArray);
+                } else {
+                    // Fallback if running inside IDE (Console may be null in IntelliJ/Eclipse)
+                    System.out.print("Enter manager password (⚠️ visible in IDE): ");
+                    password = scanner.nextLine();
+                }
+
+                String sql = "SELECT password_hash FROM managers WHERE username = ?";
+                try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                    ps.setString(1, username);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            String hash = rs.getString("password_hash");
+                            if (BCrypt.checkpw(password, hash)) {
+                                System.out.println("\u001B[32m✅ Manager login successful!\u001B[0m");
+                                return true;
+                            }
+                        }
+                    }
+                }
+
+                System.out.println("\u001B[31m❌ Incorrect username or password.\u001B[0m");
+            } catch (SQLException e) {
+                System.out.println("\u001B[31mSQL Error: " + e.getMessage() + "\u001B[0m");
             }
+            return false;
         }
     }
-
-
 
     // ========================= CORE FEATURES =========================
 
@@ -401,17 +429,12 @@ public class HotelReservationSystem {
     // ======================= NEW FEATURE (7) =========================
 
     private static void manageRoomsMenu(Connection connection, Scanner scanner) {
-        // --- Manager login check ---
-        System.out.print(YELLOW + "Enter Manager Password: " + RESET);
-        String inputPassword = scanner.nextLine();
 
-        // Simple secure check (avoids SQL injection since it's not DB-based)
-        if (!MANAGER_PASSWORD.equals(inputPassword)) {
-            System.out.println(RED + "❌ Access Denied. Invalid password." + RESET);
-            return; // exit without opening manage menu
+        if (!ManagerAuth.managerLogin(connection, scanner)) {
+            System.out.println(RED + "Access Denied." + RESET);
+            return;
         }
 
-        // If password matches, allow CRUD on rooms
         while (true) {
             System.out.println();
             System.out.println(CYAN + "--- Manage Rooms (Admin) ---" + RESET);
