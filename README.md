@@ -1,6 +1,6 @@
 # 🏨 CheckInn - Hotel Reservation System  
 
-**Java + MySQL** based hotel management application designed to simplify the process of managing reservations, guests, and rooms.  
+**Java + JDBC + MySQL** based hotel management application designed to simplify the process of managing reservations, guests, and rooms.  
 Whether you run a **small inn, boutique hotel, or a chain**, this system provides all the tools you need to streamline operations.  
 
 ---
