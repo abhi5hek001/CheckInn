@@ -1,34 +1,70 @@
-### IntelliJ IDEA ###
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-*.jar
+# ==========================
+# Maven & Build Files
+# ==========================
+target/
+!.mvn/wrapper/maven-wrapper.jar
 
-# Ignore IntelliJ files
+# ==========================
+# IDE / Editor Files
+# ==========================
+# IntelliJ IDEA
 .idea/
 *.iml
+*.ipr
+*.iws
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+# VS Code
 .vscode/
 
-### Mac OS ###
+# Eclipse
+.project
+.classpath
+.settings/
+
+# NetBeans
+nbproject/
+
+# ==========================
+# OS & Environment Files
+# ==========================
 .DS_Store
+Thumbs.db
+*.log
+
+# ==========================
+# Dependency or Temporary Files
+# ==========================
+*.class
+*.jar
+*.war
+*.ear
+
+# ==========================
+# Configuration
+# ==========================
+# ✅ Keep example config (for reference)
+!src/main/resources/application.yml.example
+
+# ❌ Ignore real configs and sensitive variants
+src/main/resources/application.yml
+src/main/resources/application-*.yml
+
+# ==========================
+# Environment or Secrets
+# ==========================
+.env
+*.secret
+*.key
+*.pem
+
+# ==========================
+# Misc
+# ==========================
+# Node or frontend (if added later)
+node_modules/
+dist/
+
+# ==========================
+# System files
+# ==========================
+nohup.out

@@ -1,168 +1,331 @@
-# 🏨 CheckInn - Hotel Reservation System
+# CheckInn - Hotel Management Application
 
-**Java + MySQL** based hotel management application designed to simplify the process of managing reservations, guests, and rooms.  
-Whether you run a **small inn, boutique hotel, or a chain**, this system provides all the tools you need to streamline operations.
-
----
+A comprehensive RESTful API built with **Java Spring Boot** for managing hotel operations including room management, reservations, billing, and manager authentication.
 
 ## ✨ Features
 
-### 🛏️ Room Reservation Management
-- Add new reservations by providing guest details, room number, and contact info
-- View all current reservations in a clear tabular format
-- Edit reservation details like guest name, room number, and contact info
-- Delete reservations no longer needed
+### Room Management
+- Create, read, update, and delete hotel rooms
+- Check room availability for specific date ranges
+- Filter available rooms by check-in and check-out dates
+- Room type categorization (Standard, Deluxe, Suite, etc.)
 
-### 🖥️ Manager Dashboard
-- CRUD operations on rooms
-- View total reservations, available rooms, and guest details
-- Maintain full control over hotel booking operations
+### Reservation System
+- Create and manage guest reservations
+- Prevent double-booking with overlap detection
+- View all reservations or specific reservation details
+- Update and cancel reservations
 
-### 🔒 Secure Manager Authentication
-- Passwords are stored using **BCrypt hashing** (not plain text)
-- Login credentials are verified against the **hashed value** stored in the database
-- Password input is **masked** (hidden or shown as `****` in supported terminals) to prevent shoulder surfing
-- Strong security compared to naive/plain-text approaches
+### Billing System
+- Automatic bill calculation based on nights stayed
+- Support for reservation extensions
+- Tax calculation (12%)
+- Service charge calculation (5%)
+- Detailed billing breakdown
 
----
+### Manager Authentication & Authorization
+- Secure JWT-based authentication
+- BCrypt password hashing
+- Role-based access control
+- Protected endpoints for critical operations
+- 30 minutes token validity
 
-## 🛠️ Setup & Installation
+## 🛠️ Technologies Used
 
-### 1. Clone the Repository
+- **Java 17+**
+- **Spring Boot 3.x**
+- **Spring Security** - Authentication and authorization
+- **Spring Data JPA** - Database interaction
+- **JWT (JSON Web Tokens)** - Secure token-based authentication
+- **BCrypt** - Password hashing
+- **MySQL** - Database
+- **Maven** - Dependency management
+- **Lombok** - Boilerplate code reduction
 
-### 2. Database Setup (MySQL)
-- Create a database named `hotel_db` (or update the config in the code)
-- Run the SQL scripts to create the required tables:
-    - `reservations`
-    - `rooms`
-    - `managers` (stores usernames and BCrypt password hashes)
+## 📚 API Documentation
 
-**Tip:** Ensure your JDBC URL, DB username, and password in the code match your local setup.
-
-### 3. Add Dependencies (jBCrypt)
-This project uses **jBCrypt** for password hashing.
-
-1. Download the jBCrypt JAR from [jBCrypt Releases](https://mvnrepository.com/artifact/org.mindrot/jbcrypt)
-2. Create a `lib/` folder in your project root
-3. Place the downloaded JAR file into the `lib/` directory
-4. Add it to your project's classpath
-
----
-
-## 🚀 Running the Project
-
-1. Open the project in **IntelliJ IDEA** / **Eclipse** / any IDE
-2. Make sure your **MySQL server** is running
-3. Run the `HotelReservationSystem.java` file
-4. Use the **Manager Login** to access admin features
-
----
-
-## 🔑 Authentication: Your Approach vs Others
-
-### 🔴 Common (Insecure) Approach
-- Store **plain text passwords** in the database
-- Validate login by **direct string comparison**
-- **Issues:** Vulnerable to SQL injection, data breaches, and password leaks
-
-### 🟢 Our Secure Approach (Implemented Here)
-- Use **BCrypt hashing** to store passwords (with salt and work factor)
-- Validate with `BCrypt.checkpw(inputPassword, storedHash)`
-- Even if the database leaks, attackers cannot easily recover original passwords
-- Password entry is **masked** (hidden while typing) in supported terminals
-- ✅ Provides **real-world security** for a console-based system
-
----
-
-## 📚 Tech Stack
-
-- **Java** (Core Application Logic)
-- **MySQL** (Database)
-- **jBCrypt** (Secure Authentication)
-
----
-
-## 📁 Project Structure
-
+### Base URL
 ```
-CheckInn/
-├── src/
-│   ├── HotelReservationSystem.java
-│   └── CreateManagerHash.java
-├── lib/
-│   └── jbcrypt.jar
-├── README.md
+http://localhost:8080/api
 ```
 
----
+### Authentication Endpoints
 
-## 🎯 Usage
+#### 1. Manager Login
+```http
+POST /api/managers/login
+Content-Type: application/json
 
-### Manager Login
-1. Run the application
-2. Select "Manager Login" from the main menu
-3. Enter your credentials (password will be masked)
-4. Access the management dashboard to do CRUD operations on rooms
-
-### Reservation Management
-- **Add Reservation:** Enter guest details and room preferences
-- **View Reservations:** Browse all current bookings in a table format
-- **Edit Reservation:** Modify existing booking details
-- **Cancel Reservation:** Remove unwanted bookings
-
-### Room Management - Role Based Access [Only for Manager]
-- Add new rooms to the system
-- Update room details and availability
-- Remove rooms from inventory
-- View room occupancy status
-
----
-
-## 🔧 Configuration
-
-Update the database connection settings in your code:
-
-```java
-private static final String URL = "jdbc:mysql://localhost:3306/hotel_db";
-private static final String USERNAME = "your_db_username";
-private static final String PASSWORD = "your_db_password";
+{
+  "username": "admin",
+  "password": "admin123"
+}
 ```
 
----
+**Response:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "manager": {
+    "id": "MGR_1234567890",
+    "username": "admin",
+    "name": "System Administrator",
+    "email": "admin@hotel.com"
+  },
+  "message": "Login successful"
+}
+```
+
+### Room Endpoints
+
+#### 2. Create Room (Protected)
+```http
+POST /api/rooms
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "roomNumber": 101,
+  "roomType": "Deluxe",
+  "price": 150.00,
+  "isAvailable": true
+}
+```
+
+#### 3. Get All Rooms (Public)
+```http
+GET /api/rooms
+```
+
+#### 4. Get Single Room (Public)
+```http
+GET /api/rooms/101
+```
+
+#### 5. Get Available Rooms (Public)
+```http
+GET /api/rooms/available?checkIn=2024-12-01&checkOut=2024-12-05
+```
+
+#### 6. Update Room (Protected)
+```http
+PUT /api/rooms/101
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "roomType": "Suite",
+  "price": 250.00,
+  "isAvailable": true
+}
+```
+
+#### 7. Delete Room (Protected)
+```http
+DELETE /api/rooms/101
+Authorization: Bearer <token>
+```
+
+### Reservation Endpoints
+
+#### 8. Create Reservation (Public)
+```http
+POST /api/reservations
+Content-Type: application/json
+
+{
+  "roomNumber": 101,
+  "guestName": "John Doe",
+  "guestEmail": "john@example.com",
+  "guestPhone": "+1234567890",
+  "checkIn": "2024-12-01",
+  "checkOut": "2024-12-05",
+  "numberOfGuests": 2
+}
+```
+
+#### 9. Get All Reservations (Public)
+```http
+GET /api/reservations
+```
+
+#### 10. Get Single Reservation (Public)
+```http
+GET /api/reservations/1
+```
+
+#### 11. Update Reservation (Public)
+```http
+PUT /api/reservations/1
+Content-Type: application/json
+
+{
+  "guestName": "John Updated",
+  "checkIn": "2024-12-01",
+  "checkOut": "2024-12-06"
+}
+```
+
+#### 12. Delete Reservation (Public)
+```http
+DELETE /api/reservations/1
+```
+
+### Billing Endpoints
+
+#### 13. Generate Bill (Public)
+```http
+POST /api/reservations/1/bill?extended=false
+```
+
+**Response:**
+```json
+{
+  "reservationId": 1,
+  "totalPayable": "702.00"
+}
+```
+
+#### 14. Generate Bill with Extension (Public)
+```http
+POST /api/reservations/1/bill?extended=true&newCheckOut=2024-12-10
+```
+
+### Manager Endpoints
+
+#### 15. Create Manager (Protected)
+```http
+POST /api/create/manager
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "username": "manager2",
+  "passwordHash": "password123",
+  "name": "Jane Smith",
+  "email": "jane@hotel.com"
+}
+```
+
+#### 16. Get All Managers (Public)
+```http
+GET /api/managers/all
+```
+
+#### 17. Get Manager by ID (Public)
+```http
+GET /api/managers/id/MGR_1234567890
+```
+
+#### 18. Get Manager by Username (Public)
+```http
+GET /api/managers/admin
+```
+
+#### 19. Update Manager (Protected)
+```http
+PUT /api/managers/MGR_1234567890
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "name": "Updated Name",
+  "email": "updated@hotel.com"
+}
+```
+
+#### 20. Delete Manager (Protected)
+```http
+DELETE /api/managers/MGR_1234567890
+Authorization: Bearer <token>
+```
+
+## 🔐 Authentication
+
+This application uses JWT (JSON Web Token) based authentication.
+
+### How It Works
+
+1. **Login:** Manager logs in with username and password
+2. **Token Generation:** Server validates credentials and returns JWT token
+3. **Token Usage:** Include token in subsequent requests:
+   ```
+   Authorization: Bearer <your_jwt_token>
+   ```
+4. **Token Expiry:** Tokens expire after 30 minutes
+
+### Protected Endpoints
+
+The following operations require authentication:
+
+- ✅ Create Room (`POST /api/rooms`)
+- ✅ Update Room (`PUT /api/rooms/{id}`)
+- ✅ Delete Room (`DELETE /api/rooms/{id}`)
+- ✅ Create Manager (`POST /api/create/manager`)
+- ✅ Update Manager (`PUT /api/managers/{id}`)
+- ✅ Delete Manager (`DELETE /api/managers/{id}`)
+
+
+## 🔒 Security
+
+### Password Security
+- Passwords are hashed using BCrypt with salt rounds of 12
+- Plain text passwords are never stored in the database
+
+### JWT Security
+- Tokens are signed using HS256 algorithm
+- Secret key should be stored in environment variables (not hardcoded)
+- Tokens expire after 30 minutes
 
 ## 📊 Database Schema
 
-| Reservations Table | Rooms Table | Managers Table |
-|--------------------|-------------|----------------|
-| ![Reservations](imgs/reservationsTable.png) | ![Rooms](imgs/roomsTable.png) | ![Managers](imgs/managersTable.png) |
+### Room Table
+```sql
+CREATE TABLE room (
+  room_number INT PRIMARY KEY,
+  room_type VARCHAR(50),
+  price DECIMAL(10,2),
+  is_available BOOLEAN
+);
+```
+
+### Reservation Table
+```sql
+CREATE TABLE reservation (
+  reservation_id INT PRIMARY KEY AUTO_INCREMENT,
+  room_number INT,
+  guest_name VARCHAR(100),
+  guest_email VARCHAR(100),
+  guest_phone VARCHAR(20),
+  check_in DATE,
+  check_out DATE,
+  number_of_guests INT,
+  FOREIGN KEY (room_number) REFERENCES room(room_number)
+);
+```
+
+### Manager Table
+```sql
+CREATE TABLE manager (
+  id VARCHAR(50) PRIMARY KEY,
+  username VARCHAR(50) UNIQUE,
+  password_hash VARCHAR(255),
+  name VARCHAR(100),
+  email VARCHAR(100)
+);
+```
+
+## 👥 Author
+
+- **Abhishek Sahay** - *CheckInn* - [abhi5hek001](https://github.com/abhi5hek001)
+
+## 🙏 Acknowledgments
+
+- Spring Boot Documentation
+- JWT.io for JWT insights
+- BCrypt for password hashing
+- Spring Security team
 
 ---
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**Database Connection Failed**
-- Verify MySQL server is running
-- Check database credentials in code
-- Ensure `hotel_db` database exists
-
-**jBCrypt ClassNotFoundException**
-- Confirm jBCrypt JAR is in the `lib/` folder
-- Verify classpath includes the JAR file
-- Check JAR file is not corrupted
-
-**Password Not Working**
-- Passwords are case-sensitive
-- Ensure BCrypt hashing was used during manager account creation
-- Check database for proper hash storage
-
----
-
-## 📜 License
-
-This project is licensed under the **MIT License** – feel free to use and modify.
-
----
-
-*Built with ❤️ for hospitality management*
+**⭐ If you found this project helpful, please give it a star!**
